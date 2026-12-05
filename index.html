@@ -8,12 +8,23 @@
 </head>
 <body>
 <script>
-  // Переходник для KinoGo на Tizen TV. Приложение открывает эту страницу во фрейме с адресом
-  // плеера после '#' (фрагмент не уходит на сервер), страница переходит на плеер — и балансер
-  // получает Referer этого сайта. Пускаем только https-адреса.
   (function () {
+    var hash = location.hash.slice(1);
+    if (hash === 'proxy') {
+      if (!window.parent || window.parent === window) return;
+      window.addEventListener('message', function (e) {
+        var q = e.data && e.data.kgFetch;
+        if (e.source !== window.parent || !q || !/^https:\/\//i.test(q.url || '')) return;
+        var reply = function (r) { r.id = q.id; window.parent.postMessage({ kgFetchResult: r }, '*'); };
+        fetch(q.url, { method: q.method || 'GET', headers: q.headers || {}, body: q.body || null, credentials: 'omit', redirect: 'follow' })
+          .then(function (res) { return res.text().then(function (t) { reply({ status: res.status, url: res.url, text: t }); }); })
+          .catch(function (err) { reply({ status: 0, error: String(err && err.message || err) }); });
+      });
+      window.parent.postMessage({ kgProxyReady: 1 }, '*');
+      return;
+    }
     var u = '';
-    try { u = decodeURIComponent(location.hash.slice(1)); } catch (e) { }
+    try { u = decodeURIComponent(hash); } catch (e) { }
     if (/^https:\/\/[^\s]+$/i.test(u)) location.replace(u);
   })();
 </script>
