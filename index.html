@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="origin">
+<title>KinoGo</title>
+<style>html,body{margin:0;height:100%;background:#000}</style>
+</head>
+<body>
+<script>
+  // Переходник для KinoGo на Tizen TV. Приложение открывает эту страницу во фрейме с адресом
+  // плеера после '#' (фрагмент не уходит на сервер), страница переходит на плеер — и балансер
+  // получает Referer этого сайта. Пускаем только https-адреса.
+  (function () {
+    var u = '';
+    try { u = decodeURIComponent(location.hash.slice(1)); } catch (e) { }
+    if (/^https:\/\/[^\s]+$/i.test(u)) location.replace(u);
+  })();
+</script>
+</body>
+</html>
